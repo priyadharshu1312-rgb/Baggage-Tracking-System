@@ -3,67 +3,40 @@ Console-based Java Baggage Tracking System. Supports passenger &amp; bag registr
 package javaassignment;
 import java.util.*;
 
-/**
- * BaggageAppMain.java
- * Console-based Baggage Tracking & Claim System
- *
- * Compile & run:
- *   javac BaggageAppMain.java
- *   java BaggageAppMain
- */
 public class BaggageAppMain {
     public static void main(String[] args) {
         BaggageService service = new BaggageService();
-
-        // Create passenger
         Passenger p1 = new Passenger("P001", "Alice", "AI202", "alice@example.com");
         Passenger p2 = new Passenger("P002", "Bob", "AI202", "bob@example.com");
-
-        // Register baggage
         Baggage b1 = new Baggage("BAG001", 18.5, p1, "DEL→BLR");
         Baggage b2 = new Baggage("BAG002", 22.0, p2, "DEL→BLR");
         service.registerBag(p1, b1);
         service.registerBag(p2, b2);
-
-        // Define checkpoints
         Checkpoint checkIn = new Checkpoint("C1", "Check-in");
         Checkpoint security = new Checkpoint("C2", "Security");
         Checkpoint loading = new Checkpoint("C3", "Loading");
-
-        // Update movement (demonstrating overloading)
         service.updateMovement("BAG001", checkIn);
         service.updateMovement("BAG001", security);
         service.updateMovement("BAG002", "C1"); // by ID
         service.updateMovement("BAG002", "C2");
-
-        // Locate bag
         service.locateBag("BAG001");
         service.locateBag("BAG002");
-
-        // Raise claims
         Claim c1 = new LossClaim("CLM001", b1, "Lost during transfer");
         Claim c2 = new DamageClaim("CLM002", b2, "Wheel broken");
         service.raiseClaim(p1, c1);
         service.raiseClaim(p2, c2);
-
-        // Settle claims
         service.settleClaims();
-
-        // Print summaries
         service.printBagHistory("BAG001");
         service.printBagHistory("BAG002");
         service.printClaimSummaries();
     }
 }
-
-/* ---------------- Passenger ---------------- */
 class Passenger {
     private String paxId;
     private String name;
     private String flightNo;
     private String contact;
     private List<Claim> claims;
-
     public Passenger(String paxId, String name, String flightNo, String contact) {
         this.paxId = paxId;
         this.name = name;
@@ -71,8 +44,6 @@ class Passenger {
         this.contact = contact;
         this.claims = new ArrayList<>();
     }
-
-    // ≥5 methods
     public String getPaxId() { return paxId; }
     public String getName() { return name; }
     public String getFlightNo() { return flightNo; }
@@ -86,8 +57,6 @@ class Passenger {
         return name + " (" + paxId + ", Flight: " + flightNo + ")";
     }
 }
-
-/* ---------------- Baggage ---------------- */
 class Baggage {
     private String bagTag;
     private double weight;
@@ -131,7 +100,7 @@ class Baggage {
     }
 }
 
-/* ---------------- Checkpoint ---------------- */
+
 class Checkpoint {
     private String id;
     private String name;
@@ -157,7 +126,7 @@ class Checkpoint {
     }
 }
 
-/* ---------------- Claim (Base) ---------------- */
+
 abstract class Claim {
     protected String claimId;
     protected Baggage baggage;
@@ -215,7 +184,6 @@ class DamageClaim extends Claim {
     }
 }
 
-/* ---------------- BaggageService ---------------- */
 class BaggageService {
     private Map<String, Passenger> passengers;
     private Map<String, Baggage> bags;
@@ -230,15 +198,11 @@ class BaggageService {
         checkpoints.put("C2", new Checkpoint("C2", "Security"));
         checkpoints.put("C3", new Checkpoint("C3", "Loading"));
     }
-
-    // Register baggage
     public void registerBag(Passenger p, Baggage b) {
         passengers.put(p.getPaxId(), p);
         bags.put(b.getBagTag(), b);
         System.out.println("Registered " + b + " for " + p);
     }
-
-    // Overloaded updateMovement
     public void updateMovement(String bagTag, String checkpointId) {
         Checkpoint cp = checkpoints.get(checkpointId);
         if (cp != null) updateMovement(bagTag, cp);
@@ -252,22 +216,16 @@ class BaggageService {
             System.out.println("Bag " + bagTag + " moved through " + cp);
         }
     }
-
-    // Locate bag
     public void locateBag(String bagTag) {
         Baggage b = bags.get(bagTag);
         if (b != null) {
             System.out.println("Location of " + bagTag + ": " + b.getStatus());
         }
     }
-
-    // Raise claim
     public void raiseClaim(Passenger p, Claim c) {
         p.addClaim(c);
         System.out.println("Claim raised: " + c + " by " + p.getName());
     }
-
-    // Settle claims for all passengers
     public void settleClaims() {
         for (Passenger p : passengers.values()) {
             for (Claim c : p.getClaims()) {
@@ -278,8 +236,6 @@ class BaggageService {
             }
         }
     }
-
-    // Print history of a bag
     public void printBagHistory(String bagTag) {
         Baggage b = bags.get(bagTag);
         if (b != null) {
@@ -287,8 +243,6 @@ class BaggageService {
             for (String h : b.getHistory()) System.out.println("  " + h);
         }
     }
-
-    // Print all claim summaries
     public void assignment() {
         System.out.println("\n=== Claim Summaries ===");
         for (Passenger p : passengers.values()) {
